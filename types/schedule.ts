@@ -7,10 +7,3 @@ export interface Installment {
   amount: string;
   status: InstallmentStatus;
 }
-
-export interface ScheduleResponse {
-  installments: Installment[];
-  tenancy_id: string;
-  property_name?: string;
-  total_rent?: number;
-}

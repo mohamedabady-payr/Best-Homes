@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect } from "react";
 
-const PAYR_ORIGIN = "https://stage.mypayr.co.uk";
+export interface PayrMessage {
+  origin: string;
+  data: unknown;
+  /** True when the message came from the checkout's own origin. */
+  trusted: boolean;
+}
 
 export interface PayrModalProps {
   isOpen: boolean;
   onClose: () => void;
   iframeSrc: string;
+  /** Origin of `iframeSrc`; completion is only accepted from it. */
+  allowedOrigin: string | null;
+  onMessage?: (message: PayrMessage) => void;
   onPaymentComplete?: (isSuccess: boolean) => void;
 }
 
@@ -15,25 +23,25 @@ export function PayrModal({
   isOpen,
   onClose,
   iframeSrc,
+  allowedOrigin,
+  onMessage,
   onPaymentComplete,
 }: PayrModalProps) {
-  const handleMessage = useCallback(
-    (event: MessageEvent) => {
-      if (event.origin !== PAYR_ORIGIN) return;
-      const data = event.data;
-      if (data && data.type === "payr-payment-complete") {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleMessage = (event: MessageEvent) => {
+      if (event.source === window) return;
+      const trusted = event.origin === allowedOrigin;
+      onMessage?.({ origin: event.origin, data: event.data, trusted });
+      const data = event.data as { type?: string; isSuccess?: boolean } | null;
+      if (trusted && data?.type === "payr-payment-complete") {
         onPaymentComplete?.(data.isSuccess ?? false);
         onClose();
       }
-    },
-    [onClose, onPaymentComplete]
-  );
-
-  useEffect(() => {
-    if (!isOpen) return;
+    };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [isOpen, handleMessage]);
+  }, [isOpen, allowedOrigin, onMessage, onPaymentComplete, onClose]);
 
   useEffect(() => {
     if (isOpen) {

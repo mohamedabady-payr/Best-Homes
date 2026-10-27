@@ -42,8 +42,3 @@ export interface PayrOnboardingPayload {
   kyc: PayrKyc;
   installments?: PayrInstallment[];
 }
-
-export type PayrProfileInput = Omit<PayrOnboardingPayload, "user_id" | "agent_id"> & {
-  user_id?: never;
-  agent_id?: never;
-};

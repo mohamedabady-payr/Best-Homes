@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { AuthProvider } from "@/lib/AuthContext";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -15,8 +14,8 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Best Homes - Student Housing",
-  description: "Pay your rent with Best Homes",
+  title: "Best Homes - Partner test console",
+  description: "Onboard tenants and open the Payr checkout as a partner would",
 };
 
 export default function RootLayout({
@@ -26,11 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <AuthProvider>{children}</AuthProvider>
-      </body>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
     </html>
   );
 }
