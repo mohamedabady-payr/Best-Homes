@@ -68,6 +68,11 @@ export function TenantPanel(props: TenantPanelProps) {
           Send installments with onboarding
         </label>
       </div>
+      <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+        Keep this on to test recurring payments: the SDK only shows the Recurring toggle when the
+        user has a payment schedule (installments). Generated tenancies start next month, so the
+        first due date is in the future (required for Apple Pay recurring).
+      </p>
 
       {tenants.length > 0 && (
         <ul className="max-h-48 space-y-2 overflow-y-auto">

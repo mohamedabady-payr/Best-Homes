@@ -21,7 +21,10 @@ const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 export function generateTenant(now: Date = new Date()): PayrOnboardingPayload {
   const firstName = pick(FIRST_NAMES);
   const lastName = pick(LAST_NAMES);
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  // Start on the 1st of NEXT month so the first installment due date is in the
+  // future. Apple Pay rejects recurring payments whose next payment date has
+  // already passed, which happened when the tenancy started this month.
+  const start = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   const end = new Date(start.getFullYear() + 1, start.getMonth(), 0);
 
   return {
