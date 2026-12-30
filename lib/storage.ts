@@ -26,6 +26,8 @@ export interface Settings {
   selectedPartnerId: string | null;
   selectedTenantId: string | null;
   includeInstallments: boolean;
+  /** Last SDK source URL used in the Checkout step's Payr SDK option. */
+  sdkUrl: string;
 }
 
 export interface ReturnHit {
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: Settings = {
   selectedPartnerId: null,
   selectedTenantId: null,
   includeInstallments: false,
+  sdkUrl: "https://cdn.mypayr.co.uk/payr-sdk.js",
 };
 
 const KEYS = {

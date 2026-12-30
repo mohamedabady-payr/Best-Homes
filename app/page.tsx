@@ -69,6 +69,16 @@ export default function ConsolePage() {
     }
   }, [loginUrl, settings, tenancyId]);
 
+  // The SDK's authToken is the `?token=` param embedded in the login URL.
+  const authToken = useMemo(() => {
+    if (!loginUrl) return null;
+    try {
+      return new URL(loginUrl).searchParams.get("token");
+    } catch {
+      return null;
+    }
+  }, [loginUrl]);
+
   const patchSettings = (patch: Partial<Settings>) =>
     update((current) => ({ ...current, settings: { ...current.settings, ...patch } }));
 
@@ -240,6 +250,11 @@ export default function ConsolePage() {
             onTenancyIdChange={setTenancyId}
             onOpen={openCheckout}
             resolvePaymentLink={(url) => rewriteCheckoutUrl(url, settings.checkoutHost)}
+            authToken={authToken}
+            apiBaseUrl={settings.apiUrl}
+            sdkUrl={settings.sdkUrl}
+            onSdkUrlChange={(sdkUrl) => patchSettings({ sdkUrl })}
+            onSdkEvent={log}
           />
         </div>
         <div className="lg:sticky lg:top-6 lg:h-[calc(100vh-7rem)]">

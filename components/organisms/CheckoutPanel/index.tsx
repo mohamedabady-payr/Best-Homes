@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/atoms/Button";
 import { Field } from "@/components/atoms/Field";
 import { Panel } from "@/components/atoms/Panel";
+import type { EventKind } from "@/lib/events";
+import { SdkCheckout } from "./SdkCheckout";
 
 export type OpenMode = "iframe" | "tab";
 
@@ -15,6 +17,15 @@ export interface CheckoutPanelProps {
   onOpen: (url: string, mode: OpenMode, source: "session" | "payment_link") => void;
   /** Applies the host override to a pasted link; throws for invalid URLs. */
   resolvePaymentLink: (url: string) => string;
+  /** SDK option: user-scoped token from login (null until logged in). */
+  authToken: string | null;
+  /** SDK option: Payr API base URL. */
+  apiBaseUrl: string;
+  /** SDK option: persisted SDK source URL. */
+  sdkUrl: string;
+  onSdkUrlChange: (value: string) => void;
+  /** SDK option: bridge SDK activity into the Event Log. */
+  onSdkEvent: (kind: EventKind, title: string, detail?: unknown) => void;
 }
 
 export function CheckoutPanel({
@@ -23,6 +34,11 @@ export function CheckoutPanel({
   onTenancyIdChange,
   onOpen,
   resolvePaymentLink,
+  authToken,
+  apiBaseUrl,
+  sdkUrl,
+  onSdkUrlChange,
+  onSdkEvent,
 }: CheckoutPanelProps) {
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -88,6 +104,14 @@ export function CheckoutPanel({
           </Button>
         </div>
       </div>
+
+      <SdkCheckout
+        authToken={authToken}
+        apiBaseUrl={apiBaseUrl}
+        sdkUrl={sdkUrl}
+        onSdkUrlChange={onSdkUrlChange}
+        onSdkEvent={onSdkEvent}
+      />
     </Panel>
   );
 }
