@@ -25,6 +25,13 @@ export async function POST(request: NextRequest) {
   }
 
   const target = `${apiUrl.replace(/\/+$/, "")}/thirdparty/${path}/`;
+  // Correlation id to pair the outbound request and response in Cloudflare logs.
+  const reqId = crypto.randomUUID();
+  // Outbound request to the Payr backend. The secret / Authorization header is intentionally never logged.
+  console.log(
+    JSON.stringify({ tag: "payr:outbound:req", reqId, method: "POST", target, path, body: body ?? {} }),
+  );
+  const startedAt = Date.now();
   try {
     const res = await fetch(target, {
       method: "POST",
@@ -39,9 +46,24 @@ export async function POST(request: NextRequest) {
     } catch {
       // Non-JSON error pages are returned as text.
     }
+    // Outbound response from the Payr backend.
+    console.log(
+      JSON.stringify({
+        tag: "payr:outbound:res",
+        reqId,
+        target,
+        status: res.status,
+        ms: Date.now() - startedAt,
+        body: typeof parsed === "string" ? parsed.slice(0, 2000) : parsed,
+      }),
+    );
     return NextResponse.json({ status: res.status, url: target, body: parsed });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Request failed";
+    // Network-level failure reaching Payr (DNS, TLS, timeout, etc.).
+    console.log(
+      JSON.stringify({ tag: "payr:outbound:error", reqId, target, ms: Date.now() - startedAt, error: message }),
+    );
     return NextResponse.json({ status: 0, url: target, body: { error: message } });
   }
 }
